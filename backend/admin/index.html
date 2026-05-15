@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Baby Food CMS - Admin Panel</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Login Page -->
+  <div id="loginPage">
+    <div class="login-container">
+      <div class="login-form">
+        <h1>👶 Baby Food CMS</h1>
+        <form id="loginForm" onsubmit="handleLogin(event)">
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" required />
+          </div>
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required />
+          </div>
+          <button type="submit" class="btn btn-primary">Login</button>
+        </form>
+        <p style="text-align: center; margin-top: 20px; color: #666; font-size: 14px;">
+          Default: admin@babyfood.com / Admin@123456
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dashboard Page -->
+  <div id="dashboardPage" style="display: none;">
+    <div class="container">
+      <!-- Header -->
+      <div class="header">
+        <div>
+          <h1>👶 Baby Food CMS Admin Panel</h1>
+        </div>
+        <div class="user-info">
+          <span>Welcome, <strong id="userName">User</strong></span>
+          <button class="btn-logout" onclick="handleLogout()">Logout</button>
+        </div>
+      </div>
+
+      <!-- Main Layout -->
+      <div class="dashboard">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+          <h2>Menu</h2>
+          <ul>
+            <li><a href="#" class="active" onclick="switchTab('dashboard')">📊 Dashboard</a></li>
+            <li><a href="#" onclick="switchTab('babyFood')">🍽️ Baby Foods</a></li>
+            <li><a href="#" onclick="switchTab('blog')">📝 Blog Posts</a></li>
+            <li><a href="#" onclick="switchTab('parentingTip')">👨‍👩‍👧 Tips for Parents</a></li>
+            <li><a href="#" onclick="switchTab('parentingGallery')">📷 Parenting Gallery</a></li>
+            <li><a href="#" onclick="switchTab('category')">📂 Categories</a></li>
+          </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main>
+          <!-- Dashboard Content -->
+          <div id="dashboardContent" class="main-content active">
+            <div class="content-card">
+              <h2>Dashboard Overview</h2>
+              <div id="dashboardStats"></div>
+            </div>
+          </div>
+
+          <!-- Baby Foods Content -->
+          <div id="babyFoodContent" class="main-content">
+            <div class="content-card">
+              <h2 id="babyFoodFormTitle">Add New Baby Food</h2>
+              <form id="babyFoodForm" onsubmit="handleSaveBabyFood(event)">
+                <input type="hidden" id="babyFoodId" />
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="babyFoodTitle">Title *</label>
+                    <input type="text" id="babyFoodTitle" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="babyFoodAgeGroup">Age Group *</label>
+                    <select id="babyFoodAgeGroup" required>
+                      <option value="">Select Age Group</option>
+                      <option value="6 months">6 months</option>
+                      <option value="8 months">8 months</option>
+                      <option value="10 months">10 months</option>
+                      <option value="12 months">12 months</option>
+                      <option value="1 year">1 year</option>
+                      <option value="2 years">2 years</option>
+                      <option value="3 years">3 years</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="babyFoodCategory">Category *</label>
+                    <select id="babyFoodCategory" required></select>
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="babyFoodPrepTime">Prep Time (minutes) *</label>
+                    <input type="number" id="babyFoodPrepTime" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="babyFoodServings">Servings *</label>
+                    <input type="number" id="babyFoodServings" required />
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="babyFoodDescription">Description *</label>
+                  <textarea id="babyFoodDescription" rows="3" required></textarea>
+                </div>
+
+                <div class="form-group">
+                  <label for="babyFoodIngredients">Ingredients (comma separated) *</label>
+                  <textarea id="babyFoodIngredients" rows="3" required></textarea>
+                </div>
+
+                <div class="form-group">
+                  <label for="babyFoodInstructions">Instructions *</label>
+                  <textarea id="babyFoodInstructions" rows="4" required></textarea>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="babyFoodImage">Food Image</label>
+                    <div class="file-input-wrapper">
+                      <input type="file" id="babyFoodImage" accept="image/*" onchange="previewImage('babyFoodImage', 'babyFoodPreview')" />
+                      <label for="babyFoodImage" class="file-input-label">Click to upload image</label>
+                      <img id="babyFoodPreview" class="image-preview" style="display: none;" />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-actions" style="display: flex; gap: 10px;">
+                  <button type="submit" id="babyFoodSubmitBtn" class="btn btn-primary">Add Baby Food</button>
+                  <button type="button" id="babyFoodCancelBtn" class="btn btn-secondary" style="display: none;" onclick="resetBabyFoodForm()">Cancel</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="content-card">
+              <h2>Baby Foods List</h2>
+              <div id="babyFoodList"></div>
+            </div>
+          </div>
+
+          <!-- Blog Content -->
+          <div id="blogContent" class="main-content">
+            <div class="content-card">
+              <h2 id="blogFormTitle">Add New Blog Post</h2>
+              <form id="blogForm" onsubmit="handleSaveBlog(event)">
+                <input type="hidden" id="blogId" />
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="blogTitle">Title *</label>
+                    <input type="text" id="blogTitle" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="blogCategory">Category *</label>
+                    <select id="blogCategory" required>
+                      <option value="nutrition">Nutrition</option>
+                      <option value="recipes">Recipes</option>
+                      <option value="parenting">Parenting</option>
+                      <option value="health">Health</option>
+                      <option value="development">Development</option>
+                      <option value="other">Other</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="blogExcerpt">Excerpt</label>
+                  <textarea id="blogExcerpt" rows="2"></textarea>
+                </div>
+
+                <div class="form-group">
+                  <label>Content Editor *</label>
+                  <div class="editor-toolbar">
+                    <button type="button" class="editor-btn" onclick="execCommand('bold')"><b>Bold</b></button>
+                    <button type="button" class="editor-btn" onclick="execCommand('italic')"><i>Italic</i></button>
+                    <button type="button" class="editor-btn" onclick="execCommand('underline')"><u>Underline</u></button>
+                    <button type="button" class="editor-btn" onclick="execCommand('insertUnorderedList')">• List</button>
+                    <button type="button" class="editor-btn" onclick="execCommand('createLink', prompt('Enter URL:'))">Link</button>
+                  </div>
+                  <div id="contentEditor" contenteditable="true" style="border: 1px solid #ddd; padding: 10px; min-height: 300px; border-radius: 5px;"></div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="blogTags">Tags (comma separated)</label>
+                    <input type="text" id="blogTags" />
+                  </div>
+                  <div class="form-group">
+                    <label for="blogImage">Featured Image</label>
+                    <div class="file-input-wrapper">
+                      <input type="file" id="blogImage" accept="image/*" onchange="previewImage('blogImage', 'blogPreview')" />
+                      <label for="blogImage" class="file-input-label">Click to upload image</label>
+                      <img id="blogPreview" class="image-preview" style="display: none;" />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-group" style="display: flex; align-items: center; gap: 10px;">
+                  <input type="checkbox" id="blogPublish" />
+                  <label for="blogPublish" style="margin: 0;">Publish immediately</label>
+                </div>
+
+                <div class="form-actions" style="display: flex; gap: 10px;">
+                  <button type="submit" id="blogSubmitBtn" class="btn btn-primary">Add Blog Post</button>
+                  <button type="button" id="blogCancelBtn" class="btn btn-secondary" style="display: none;" onclick="resetBlogForm()">Cancel</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="content-card">
+              <h2>Blog Posts List</h2>
+              <div id="blogList"></div>
+            </div>
+          </div>
+
+          <!-- Parenting Tips Content -->
+          <div id="parentingTipContent" class="main-content">
+            <div class="content-card">
+              <h2 id="parentingTipFormTitle">Add New Parenting Tip</h2>
+              <form id="parentingTipForm" onsubmit="handleSaveParentingTip(event)">
+                <input type="hidden" id="parentingTipId" />
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="parentingTipTitle">Title *</label>
+                    <input type="text" id="parentingTipTitle" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="parentingTipCategory">Category *</label>
+                    <select id="parentingTipCategory" required>
+                      <option value="safety">Safety</option>
+                      <option value="health">Health</option>
+                      <option value="development">Development</option>
+                      <option value="bonding">Bonding</option>
+                      <option value="feeding">Feeding</option>
+                      <option value="sleep">Sleep</option>
+                      <option value="other">Other</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="parentingTipExcerpt">Excerpt</label>
+                  <textarea id="parentingTipExcerpt" rows="2"></textarea>
+                </div>
+
+                <div class="form-group">
+                  <label>Content Editor *</label>
+                  <div class="editor-toolbar">
+                    <button type="button" class="editor-btn" onclick="execCommandTip('bold')"><b>Bold</b></button>
+                    <button type="button" class="editor-btn" onclick="execCommandTip('italic')"><i>Italic</i></button>
+                    <button type="button" class="editor-btn" onclick="execCommandTip('underline')"><u>Underline</u></button>
+                    <button type="button" class="editor-btn" onclick="execCommandTip('insertUnorderedList')">• List</button>
+                    <button type="button" class="editor-btn" onclick="execCommandTip('createLink', prompt('Enter URL:'))">Link</button>
+                  </div>
+                  <div id="tipContentEditor" contenteditable="true" style="border: 1px solid #ddd; padding: 10px; min-height: 300px; border-radius: 5px;"></div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="parentingTipTags">Tags (comma separated)</label>
+                    <input type="text" id="parentingTipTags" />
+                  </div>
+                  <div class="form-group">
+                    <label for="parentingTipImage">Featured Image</label>
+                    <div class="file-input-wrapper">
+                      <input type="file" id="parentingTipImage" accept="image/*" onchange="previewImage('parentingTipImage', 'parentingTipPreview')" />
+                      <label for="parentingTipImage" class="file-input-label">Click to upload image</label>
+                      <img id="parentingTipPreview" class="image-preview" style="display: none;" />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-group" style="display: flex; align-items: center; gap: 10px;">
+                  <input type="checkbox" id="parentingTipPublish" />
+                  <label for="parentingTipPublish" style="margin: 0;">Publish immediately</label>
+                </div>
+
+                <div class="form-actions" style="display: flex; gap: 10px;">
+                  <button type="submit" id="parentingTipSubmitBtn" class="btn btn-primary">Add Parenting Tip</button>
+                  <button type="button" id="parentingTipCancelBtn" class="btn btn-secondary" style="display: none;" onclick="resetParentingTipForm()">Cancel</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="content-card">
+              <h2>Parenting Tips List</h2>
+              <div id="parentingTipList"></div>
+            </div>
+          </div>
+
+          <!-- Parenting Gallery Content -->
+          <div id="parentingGalleryContent" class="main-content">
+            <div class="content-card">
+              <h2 id="galleryFormTitle">Add Gallery Photo</h2>
+              <form id="galleryForm" onsubmit="handleSaveGalleryItem(event)">
+                <input type="hidden" id="galleryItemId" />
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="galleryName">Name / Caption *</label>
+                    <input type="text" id="galleryName" placeholder="e.g. Baby Care Tips" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="gallerySortOrder">Sort Order</label>
+                    <input type="number" id="gallerySortOrder" value="0" min="0" />
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="galleryImage">Photo *</label>
+                    <div class="file-input-wrapper">
+                      <input type="file" id="galleryImage" accept="image/*" onchange="previewImage('galleryImage', 'galleryPreview')" />
+                      <label for="galleryImage" class="file-input-label">Click to upload photo</label>
+                      <img id="galleryPreview" class="image-preview" style="display: none;" />
+                    </div>
+                  </div>
+                  <div class="form-group" style="display: flex; align-items: center; gap: 10px; padding-top: 30px;">
+                    <input type="checkbox" id="galleryActive" checked />
+                    <label for="galleryActive" style="margin: 0;">Active (visible on frontend)</label>
+                  </div>
+                </div>
+
+                <div class="form-actions" style="display: flex; gap: 10px;">
+                  <button type="submit" id="gallerySubmitBtn" class="btn btn-primary">Add Photo</button>
+                  <button type="button" id="galleryCancelBtn" class="btn btn-secondary" style="display: none;" onclick="resetGalleryForm()">Cancel</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="content-card">
+              <h2>Gallery Photos</h2>
+              <div id="galleryList"></div>
+            </div>
+          </div>
+
+          <!-- Categories Content -->
+          <div id="categoryContent" class="main-content">
+            <div class="content-card">
+              <h2 id="categoryFormTitle">Add New Category</h2>
+              <form id="categoryForm" onsubmit="handleSaveCategory(event)">
+                <input type="hidden" id="categoryId" />
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="categoryName">Category Name *</label>
+                    <input type="text" id="categoryName" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="categoryAgeGroup">Age Group *</label>
+                    <select id="categoryAgeGroup" required>
+                      <option value="">Select Age Group</option>
+                      <option value="6 months">6 months</option>
+                      <option value="8 months">8 months</option>
+                      <option value="10 months">10 months</option>
+                      <option value="12 months">12 months</option>
+                      <option value="1 year">1 year</option>
+                      <option value="2 years">2 years</option>
+                      <option value="3 years">3 years</option>
+                      <option value="all">All</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="categoryDescription">Description</label>
+                  <textarea id="categoryDescription" rows="3"></textarea>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="categoryImage">Category Image</label>
+                    <div class="file-input-wrapper">
+                      <input type="file" id="categoryImage" accept="image/*" onchange="previewImage('categoryImage', 'categoryPreview')" />
+                      <label for="categoryImage" class="file-input-label">Click to upload image</label>
+                      <img id="categoryPreview" class="image-preview" style="display: none;" />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-actions" style="display: flex; gap: 10px;">
+                  <button type="submit" id="categorySubmitBtn" class="btn btn-primary">Add Category</button>
+                  <button type="button" id="categoryCancelBtn" class="btn btn-secondary" style="display: none;" onclick="resetCategoryForm()">Cancel</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="content-card">
+              <h2>Categories List</h2>
+              <div id="categoryList"></div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
